@@ -75,13 +75,15 @@ struct Msg {
   uint8_t dest_right, reply_right, voucher_right;
   bool starts_io_interest;  // the first descriptor owns the registration right
   bool from_kernel;         // the kernel sent it: XNU's kernel security and audit tokens
-  uint32_t body_len;
   Desc* descs;
   int32_t sender_pid;
   uint32_t sender_uid, sender_gid;    // effective, at send time
   uint32_t sender_ruid, sender_rgid;  // real, at send time
   int32_t sender_auid;                // audit user id at send time
   int32_t sender_asid;                // audit session id at send time
+  // body_len sits here, not with the rights above: the five small fields plus a
+  // uint32 there would pad 3 + 4 bytes before descs and push Msg past 112.
+  uint32_t body_len;
 
   // A short MIG reply, a port notification or a timer expiry fits in the same arena
   // block as the message. Avoid taking a second size-class lock under the IPC lock.
